@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <title>TRANSFORMA.AZ — İdarəetmə Paneli</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background: radial-gradient(circle at top right, #12382c 0%, #071b15 55%, #05130f 100%); color: #f8fafc; min-height: 100vh; display: flex; }
+    .sidebar { width: 265px; min-height: 100vh; background: linear-gradient(180deg, #09211a 0%, #051410 100%); border-right: 1px solid rgba(255,255,255,0.08); padding: 24px 16px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; flex-shrink: 0; }
+    .brand-box { display: flex; align-items: center; gap: 12px; padding: 0 8px 26px 8px; }
+    .logo-icon { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #f59e0b, #ea580c); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .brand-name { font-size: 16.5px; font-weight: 800; color: #fff; }
+    .brand-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .nav-list { display: flex; flex-direction: column; gap: 6px; position: relative; z-index: 2; }
+    .nav-item { width: 100%; background: transparent; border: 1px solid transparent; color: #cbd5e1; padding: 12px 14px; border-radius: 12px; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 500; text-align: left; cursor: pointer; }
+    .nav-item svg { width: 19px; height: 19px; stroke: #94a3b8; flex-shrink: 0; }
+    .nav-item:hover { background: rgba(255,255,255,0.04); color: #fff; }
+    .nav-item.active { background: linear-gradient(90deg, rgba(245,158,11,0.28) 0%, rgba(245,158,11,0.06) 100%); border-color: rgba(245,158,11,0.35); color: #fff; font-weight: 600; }
+    .nav-item.active svg { stroke: #f59e0b; }
+    .main-area { flex: 1; padding: 24px 32px 40px 32px; background-image: radial-gradient(rgba(255,255,255,0.045) 1px, transparent 1px); background-size: 28px 28px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+    .greeting-wrap h1 { font-size: 24px; font-weight: 700; color: #fff; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+    .top-actions { display: flex; align-items: center; gap: 12px; position: relative; }
+    .company-dropdown-btn { background: #0d2b22; border: 1px solid rgba(255,255,255,0.12); color: #f8fafc; padding: 9px 15px; border-radius: 999px; font-size: 13px; display: flex; align-items: center; gap: 9px; cursor: pointer; }
+    .circle-btn { width: 40px; height: 40px; border-radius: 50%; background: #0d2b22; border: 1px solid rgba(255,255,255,0.12); color: #f8fafc; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; font-size: 14px; font-weight: 700; }
+    .circle-btn:hover { border-color: #f59e0b; color: #f59e0b; }
+    .notif-badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #f59e0b; color: #091813; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    .popover-menu { position: absolute; top: 48px; right: 0; width: 285px; background: #0c261e; border: 1px solid rgba(245,158,11,0.35); border-radius: 14px; padding: 14px; box-shadow: 0 18px 40px rgba(0,0,0,0.55); z-index: 60; display: none; }
+    .popover-menu.open { display: block; }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .hero-banner { background: radial-gradient(circle at 78% 35%, rgba(28, 92, 72, 0.55) 0%, rgba(11, 41, 32, 0.92) 55%, rgba(7, 25, 20, 0.98) 100%); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 32px 34px; display: flex; justify-content: space-between; align-items: center; gap: 24px; overflow: hidden; margin-bottom: 20px; position: relative; }
+    .hero-left { max-width: 530px; position: relative; z-index: 2; }
+    .hero-left h2 { font-size: 34px; line-height: 1.18; font-weight: 700; margin-bottom: 14px; color: #fff; }
+    .hero-left p { font-size: 14.5px; line-height: 1.6; color: #cbd5e1; margin-bottom: 22px; }
+    .btn-orange { background: linear-gradient(90deg, #f59e0b, #ea580c); color: #0b1914; border: none; padding: 12px 20px; border-radius: 999px; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+    .hero-buildings { width: 390px; height: 210px; flex-shrink: 0; position: relative; z-index: 1; }
+
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+    .stat-card { background: rgba(13,41,33,0.88); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 18px; display: flex; align-items: center; gap: 14px; }
+    .stat-icon { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .stat-icon.amber { background: rgba(245,158,11,0.14); color: #f59e0b; }
+    .stat-icon.green { background: rgba(16,185,129,0.14); color: #10b981; }
+    .stat-label { font-size: 12.5px; color: #94a3b8; margin-bottom: 4px; }
+    .stat-val { font-size: 16.5px; font-weight: 700; color: #f8fafc; }
+    .stat-val.highlight { color: #f59e0b; font-size: 19px; }
+    .stat-val.big { font-size: 21px; }
+    .bottom-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; }
+    .panel-card { background: rgba(13,41,33,0.88); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 22px 24px; }
+    .panel-head { display: flex; align-items: center; gap: 10px; font-size: 16.5px; font-weight: 700; color: #fff; margin-bottom: 22px; }
+    .orange-bar { width: 4px; height: 20px; border-radius: 4px; background: #f59e0b; }
+    .steps-flow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .flow-node { display: flex; flex-direction: column; align-items: center; text-align: center; flex: 1; cursor: pointer; }
+    .step-num { width: 28px; height: 28px; border-radius: 50%; background: #173c31; color: #cbd5e1; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+    .flow-node.active .step-num, .flow-node.done .step-num { background: #f59e0b; color: #0b1914; }
+    .node-circle { width: 58px; height: 58px; border-radius: 50%; background: #14362c; border: 1px solid rgba(255,255,255,0.14); display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+    .flow-node p { font-size: 13px; font-weight: 600; color: #e2e8f0; max-width: 140px; }
+    .flow-arrow { color: #64748b; font-size: 20px; }
+    .rec-body { display: flex; align-items: center; gap: 18px; }
+    .rec-illustration { width: 78px; height: 86px; flex-shrink: 0; }
+    .rec-text p { font-size: 13px; color: #cbd5e1; line-height: 1.55; margin-bottom: 16px; }
+    .btn-outline-orange { background: transparent; border: 1px solid #f59e0b; color: #f59e0b; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+    .btn-outline-orange:hover { background: rgba(245,158,11,0.12); }
+    .sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .form-field { margin-bottom: 14px; }
+    .form-field label { display: block; font-size: 12.5px; color: #cbd5e1; margin-bottom: 6px; }
+    .form-field input, .form-field select { width: 100%; background: #081e18; border: 1px solid #20493d; color: #fff; padding: 10px 13px; border-radius: 10px; font-size: 13.5px; }
+    .quiz-card { background: #081e18; border: 1px solid #1e473b; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+    .quiz-card h4 { font-size: 14px; margin-bottom: 10px; color: #f8fafc; }
+    .quiz-options { display: flex; gap: 8px; flex-wrap: wrap; }
+    .q-opt { background: #0e2e25; border: 1px solid #255345; color: #cbd5e1; padding: 7px 12px; border-radius: 8px; font-size: 12.5px; cursor: pointer; }
+    .q-opt.selected { background: #f59e0b; color: #0b1914; font-weight: 700; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .data-table th, .data-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .data-table th { color: #f59e0b; font-size: 12px; background: rgba(0,0,0,0.2); }
+    .task-item { background: #081e18; border: 1px solid #1e473b; border-radius: 10px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13.5px; cursor: pointer; }
+    .task-item.checked span { text-decoration: line-through; color: #64748b; }
+    .tag-pill { font-size: 11.5px; padding: 4px 9px; border-radius: 6px; background: rgba(245,158,11,0.16); color: #f59e0b; font-weight: 600; }
+
+    /* MODALLAR (BİLDİRİŞ EKRANI VƏ AI ÇAT) */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(3,12,9,0.82); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+    .modal-overlay.open { display: flex; }
+    .ai-modal { width: 100%; max-width: 540px; background: #0c261e; border: 1px solid rgba(245,158,11,0.4); border-radius: 18px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.65); max-height: 90vh; overflow-y: auto; }
+
+    .notif-card { background: #081e18; border: 1px solid #1f4b3e; border-radius: 12px; padding: 14px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .notif-card.unread { border-left: 4px solid #f59e0b; background: #0b241d; }
+    .notif-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .notif-title { font-size: 14px; font-weight: 700; color: #fff; }
+    .notif-time { font-size: 11.5px; color: #94a3b8; }
+    .notif-desc { font-size: 13px; color: #cbd5e1; line-height: 1.5; }
+    .notif-actions { display: flex; gap: 8px; margin-top: 4px; }
+    .mini-btn { background: #103329; border: 1px solid #265c4c; color: #f59e0b; padding: 5px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .mini-btn:hover { background: rgba(245,158,11,0.15); }
+
+    .ai-chat-box { height: 220px; overflow-y: auto; background: #071914; border: 1px solid #1d463a; border-radius: 12px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .ai-msg { padding: 10px 13px; border-radius: 12px; font-size: 13px; line-height: 1.5; max-width: 88%; }
+    .ai-msg.bot { background: #12362b; color: #f1f5f9; align-self: flex-start; border-bottom-left-radius: 3px; }
+    .ai-msg.user { background: linear-gradient(90deg, #f59e0b, #ea580c); color: #091712; font-weight: 600; align-self: flex-end; border-bottom-right-radius: 3px; }
+    .ai-quick-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .ai-quick-btn { background: #0e2d24; border: 1px solid #235244; color: #cbd5e1; padding: 6px 10px; border-radius: 999px; font-size: 11.5px; cursor: pointer; }
+    .ai-input-row { display: flex; gap: 8px; }
+    .ai-input-row input { flex: 1; background: #071914; border: 1px solid #225042; color: #fff; padding: 10px 13px; border-radius: 10px; font-size: 13px; outline: none; }
+
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; display: block !important; }
+      .sidebar, .top-actions, .no-print { display: none !important; }
+      .main-area { padding: 10px !important; background: #ffffff !important; }
+      .panel-card { background: #ffffff !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; }
+      .panel-head, #planDocHeading, #planSummaryBox, .data-table td, .data-table th { color: #0f172a !important; background: #ffffff !important; }
+    }
+
+    @media (max-width: 1100px) { .stats-row { grid-template-columns: repeat(2, 1fr); } .bottom-grid, .sub-grid { grid-template-columns: 1fr; } .hero-buildings { display: none; } }
+    @media (max-width: 780px) { body { flex-direction: column; } .sidebar { width: 100%; min-height: auto; } .stats-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div>
+      <div class="brand-box">
+        <div class="logo-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#091d17" stroke-width="2.3">
+            <polygon points="12 2 22 12 12 22 2 12 12 2"></polygon>
+            <polygon points="12 6 18 12 12 18 6 12 12 6"></polygon>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">TRANSFORMA.AZ</div>
+          <div class="brand-sub">Milli Transformasiya Platforması</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button type="button" class="nav-item active" data-view="overview" onclick="switchView('overview')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+          <span>İcmal</span>
+        </button>
+        <button type="button" class="nav-item" data-view="profile" onclick="switchView('profile')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="4" y="3" width="10" height="18" rx="1"/><path d="M14 9h6v12h-6"/></svg>
+          <span>Müəssisə profili</span>
+        </button>
+        <button type="button" class="nav-item" data-view="assessment" onclick="switchView('assessment')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="4" y="10" width="4" height="10" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><rect x="16" y="13" width="4" height="7" rx="1"/></svg>
+          <span>Rəqəmsal yetkinlik qiymətləndirilməsi</span>
+        </button>
+        <button type="button" class="nav-item" data-view="plan" onclick="switchView('plan')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 10h6M9 14h6"/></svg>
+          <span>Fərdi transformasiya planı</span>
+        </button>
+        <button type="button" class="nav-item" data-view="roadmap" onclick="switchView('roadmap')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>
+          <span>Yol xəritəsi</span>
+        </button>
+        <button type="button" class="nav-item" data-view="kpi" onclick="switchView('kpi')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="3 17 9 11 13 15 21 7"/></svg>
+          <span>KPI və analitika</span>
+        </button>
+        <button type="button" class="nav-item" data-view="resources" onclick="switchView('resources')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M2 4h7a3 3 0 0 1 3 3v13H2V4z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13h10V4z"/></svg>
+          <span>Resurslar</span>
+        </button>
+        <button type="button" class="nav-item" data-view="support" onclick="switchView('support')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="2" y="13" width="4" height="6" rx="2"/><rect x="18" y="13" width="4" height="6" rx="2"/></svg>
+          <span>Dəstək</span>
+        </button>
+      </nav>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <div class="greeting-wrap"><h1 id="greetingText">Salam, Azərişəhər İstehsalat!</h1></div>
+      <div class="top-actions">
+        <button type="button" class="company-dropdown-btn" onclick="togglePopover(event, 'companyMenu')">
+          <span id="topCompanyName">Azərişəhər İstehsalat</span> <span>⌄</span>
+        </button>
+
+        <!-- ZINQROV: BASANDA TAM BİLDİRİŞ EKRANI AÇILIR -->
+        <button type="button" class="circle-btn" title="Bildirişlər ekranını aç" onclick="openNotifModal()">
+          🔔 <span class="notif-badge" id="notifCount">3</span>
+        </button>
+
+        <button type="button" class="circle-btn" title="AI Dəstək" onclick="openAiModal()">AI</button>
+
+        <div class="popover-menu" id="companyMenu" onclick="event.stopPropagation()">
+          <div style="font-size:12px; color:#94a3b8;">Aktiv Müəssisə</div>
+          <div style="font-size:14px; font-weight:700; margin:4px 0;" id="popCompanyFull">Azərişəhər İstehsalat MMC</div>
+          <div style="font-size:12px; color:#f59e0b; margin-bottom:12px;" id="popCompanyVoen">VÖEN: 1402391291</div>
+          <button type="button" class="btn-outline-orange" style="width:100%; margin-bottom:8px;" onclick="switchView('profile'); closePopovers();">Müəssisə məlumatlarını dəyiş</button>
+          <button type="button" class="btn-orange" style="width:100%; justify-content:center; padding:9px;" onclick="logout()">Sistemdən çıxış</button>
+        </div>
+      </div>
+    </header>
+
+    <section id="view-overview" class="view-section active">
+      <div class="hero-banner">
+        <div class="hero-left">
+          <h2>Rəqəmsal transformasiyanıza buradan başlayın</h2>
+          <p>Müəssisənizin rəqəmsal yetkinlik səviyyəsini qiymətləndirin, fərdi transformasiya planı əldə edin və inkişaf yolunuzu müəyyənləşdirin.</p>
+          <button type="button" class="btn-orange" onclick="switchView('assessment')"><span>→</span><span>Qiymətləndirməyə başla</span></button>
+        </div>
+
+        <svg class="hero-buildings" viewBox="0 0 400 220" fill="none">
+          <defs>
+            <linearGradient id="towerA" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3c8770" stop-opacity="0.72"/>
+              <stop offset="100%" stop-color="#0b2820" stop-opacity="0.15"/>
+            </linearGradient>
+            <linearGradient id="towerB" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4ba388" stop-opacity="0.82"/>
+              <stop offset="100%" stop-color="#0b2820" stop-opacity="0.2"/>
+            </linearGradient>
+            <linearGradient id="goldArc" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.1"/>
+              <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#fb923c" stop-opacity="0.5"/>
+            </linearGradient>
+          </defs>
+          <rect x="65" y="102" width="44" height="104" rx="3" fill="url(#towerA)" stroke="#5aa88f" stroke-opacity="0.4"/>
+          <rect x="118" y="72" width="54" height="134" rx="3" fill="url(#towerB)" stroke="#6bc2a6" stroke-opacity="0.5"/>
+          <rect x="180" y="42" width="62" height="164" rx="4" fill="url(#towerB)" stroke="#86efac" stroke-opacity="0.55"/>
+          <rect x="250" y="78" width="48" height="128" rx="3" fill="url(#towerA)" stroke="#5aa88f" stroke-opacity="0.45"/>
+          <rect x="306" y="108" width="42" height="98" rx="3" fill="url(#towerA)" stroke="#5aa88f" stroke-opacity="0.4"/>
+          <g stroke="#d1fae5" stroke-opacity="0.32" stroke-width="1.2">
+            <line x1="190" y1="58" x2="232" y2="58"/><line x1="190" y1="74" x2="232" y2="74"/><line x1="190" y1="90" x2="232" y2="90"/><line x1="190" y1="106" x2="232" y2="106"/>
+            <line x1="128" y1="88" x2="162" y2="88"/><line x1="128" y1="104" x2="162" y2="104"/><line x1="128" y1="120" x2="162" y2="120"/>
+            <line x1="75" y1="118" x2="99" y2="118"/><line x1="75" y1="134" x2="99" y2="134"/>
+            <line x1="260" y1="94" x2="288" y2="94"/><line x1="260" y1="110" x2="288" y2="110"/>
+          </g>
+          <path d="M12 198 Q 185 180, 368 28" stroke="url(#goldArc)" stroke-width="2.5" fill="none"/>
+          <circle cx="368" cy="28" r="3.5" fill="#f59e0b"/>
+        </svg>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon amber">📊</div>
+          <div><div class="stat-label">Rəqəmsal yetkinlik</div><div class="stat-val" id="cardMaturity">İlkin qiymətləndirmə gözlənilir</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber">🚀</div>
+          <div><div class="stat-label">Transformasiya mərhələsi</div><div class="stat-val highlight" id="cardStage">Başlanğıc</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">✓</div>
+          <div><div class="stat-label">Tamamlanan tapşırıqlar</div><div class="stat-val big" id="cardTasks">0 / 12</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber">🏆</div>
+          <div><div class="stat-label">Ümumi KPI göstəricisi</div><div class="stat-val big" id="cardKpi">—</div></div>
+        </div>
+      </div>
+
+      <div class="bottom-grid">
+        <div class="panel-card">
+          <div class="panel-head"><span class="orange-bar"></span><span>Transformasiya yol xəritəniz</span></div>
+          <div class="steps-flow">
+            <div class="flow-node active" id="stepNode1" onclick="switchView('profile')">
+              <div class="step-num">1</div><div class="node-circle">🏢</div><p>Müəssisəni tanı</p>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node" id="stepNode2" onclick="switchView('assessment')">
+              <div class="step-num">2</div><div class="node-circle">📋</div><p>Rəqəmsal yetkinliyi qiymətləndir</p>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node" id="stepNode3" onclick="switchView('plan')">
+              <div class="step-num">3</div><div class="node-circle">📍</div><p>Fərdi yol xəritəni əldə et</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-head" style="margin-bottom:14px;"><span>💡 Sizin üçün tövsiyə</span></div>
+          <div class="rec-body">
+            <div class="rec-illustration" style="display:flex;align-items:center;justify-content:center;background:#163e33;border-radius:12px;font-size:32px;">📄</div>
+            <div class="rec-text">
+              <p id="recMessage">İlkin qiymətləndirməni tamamlayaraq müəssisəniz üçün fərdi transformasiya planı əldə edin.</p>
+              <button type="button" class="btn-outline-orange" style="width:100%;" id="recActionBtn" onclick="switchView('assessment')"><span>Qiymətləndirməyə başla</span><span>→</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-profile" class="view-section">
+      <div class="panel-card">
+        <div class="panel-head"><span class="orange-bar"></span><span>1-ci Addım: Müəssisə Profili</span></div>
+        <div class="sub-grid">
+          <div>
+            <div class="form-field"><label>Müəssisənin Adı</label><input type="text" id="profName" value="Azərişəhər İstehsalat"></div>
+            <div class="form-field"><label>VÖEN</label><input type="text" id="profVoen" value="1402391291"></div>
+            <div class="form-field"><label>Fəaliyyət Sahəsi</label>
+              <select id="profSector">
+                <option value="İstehsalat və Sənaye">İstehsalat və Sənaye</option>
+                <option value="Logistika və Anbar">Logistika və Anbar</option>
+                <option value="Pərakəndə Ticarət">Pərakəndə Ticarət</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <div class="form-field"><label>İşçi Heyəti</label>
+              <select id="profStaff">
+                <option value="15-50 nəfər">15-50 nəfər</option>
+                <option value="50-250 nəfər" selected>50-250 nəfər</option>
+                <option value="250+ nəfər">250+ nəfər</option>
+              </select>
+            </div>
+            <div class="form-field"><label>Əsas Hədəf</label>
+              <select id="profGoal">
+                <option value="Sənəd dövriyyəsinin elektronlaşdırılması">Sənəd dövriyyəsinin elektronlaşdırılması</option>
+                <option value="Anbar və istehsalat uçotunun avtomatlaşdırılması">Anbar və istehsalat uçotunun avtomatlaşdırılması</option>
+              </select>
+            </div>
+            <button type="button" class="btn-orange" onclick="saveProfile()">Yadda saxla və Qiymətləndirməyə keç →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-assessment" class="view-section">
+      <div class="panel-card">
+        <div class="panel-head"><span class="orange-bar"></span><span>2-ci Addım: Rəqəmsal Yetkinlik Qiymətləndirilməsi</span></div>
+        <div id="quizContainer"></div>
+        <button type="button" class="btn-orange" onclick="finishAssessment()">Qiymətləndirməni tamamla və Planı yarat →</button>
+      </div>
+    </section>
+
+    <section id="view-plan" class="view-section">
+      <div class="panel-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+          <div class="panel-head" style="margin-bottom:0;"><span class="orange-bar"></span><span id="planDocHeading">Fərdi Transformasiya Planı</span></div>
+          <button type="button" class="btn-orange no-print" onclick="printPlan()">🖨️ Transformasiya Planını Çap Et (Print)</button>
+        </div>
+        <div id="planSummaryBox" style="background:#081e18;border-left:3px solid #f59e0b;padding:14px;border-radius:10px;margin-bottom:16px;font-size:13.5px;"></div>
+        <table class="data-table">
+          <thead><tr><th>İstiqamət</th><th>Cari Vəziyyət</th><th>Rəqəmsal Alət</th><th>Gözlənilən Nəticə</th></tr></thead>
+          <tbody id="planRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-roadmap" class="view-section">
+      <div class="panel-card">
+        <div class="panel-head"><span class="orange-bar"></span><span>İcra Yol Xəritəsi (12 Tapşırıq)</span></div>
+        <div id="tasksContainer"></div>
+      </div>
+    </section>
+
+    <section id="view-kpi" class="view-section">
+      <div class="panel-card">
+        <div class="panel-head"><span class="orange-bar"></span><span>KPI və Analitika</span></div>
+        <div class="stats-row">
+          <div class="stat-card"><div><div class="stat-label">Sənəd Sürəti</div><div class="stat-val highlight">+45%</div></div></div>
+          <div class="stat-card"><div><div class="stat-label">Xərc Qənaəti</div><div class="stat-val highlight">18%</div></div></div>
+          <div class="stat-card"><div><div class="stat-label">Plan İcrası</div><div class="stat-val big" id="kpiExec">0%</div></div></div>
+          <div class="stat-card"><div><div class="stat-label">Yetkinlik Balı</div><div class="stat-val big" id="kpiScore">0 / 100</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-resources" class="view-section">
+      <div class="panel-card">
+        <div class="panel-head"><span class="orange-bar"></span><span>Resurslar</span></div>
+        <table class="data-table">
+          <thead><tr><th>Resurs</th><th>Təyinatı</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td><b>ASAN İmza & EDS</b></td><td>Elektron sənəd mübadiləsi</td><td><span class="tag-pill">Aktiv</span></td></tr>
+            <tr><td><b>KOB Rəqəmsal Bələdçisi</b></td><td>ERP və bulud standartları</td><td><span class="tag-pill">Pulsuz</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-support" class="view-section">
+      <div class="panel-card">
+        <div class="panel-head"><span class="orange-bar"></span><span>Dəstək</span></div>
+        <p style="font-size:14px;line-height:1.8;color:#cbd5e1;margin-bottom:14px;">📞 Qaynar xətt: <b>*1950</b> &nbsp;|&nbsp; 📧 E-poçt: <b>destek@transforma.az</b></p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn-orange" onclick="openAiModal()">🤖 AI Dəstək Çatını Aç</button>
+          <button type="button" class="btn-outline-orange" onclick="printPlan()">🖨️ Planı Çap Et</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BİLDİRİŞ EKRANI (MODAL) -->
+  <div class="modal-overlay" id="notifModal" onclick="if(event.target===this) closeNotifModal()">
+    <div class="ai-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.1);">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:18px;">🔔</span>
+          <span style="font-size:16px;font-weight:700;color:#fff;">Bildirişlər Mərkəzi</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button type="button" class="mini-btn" onclick="markAllNotifsRead()">Hamısını oxunmuş et</button>
+          <button type="button" style="background:none;border:none;color:#94a3b8;font-size:22px;cursor:pointer;" onclick="closeNotifModal()">×</button>
+        </div>
+      </div>
+
+      <div id="notifListContainer"></div>
+
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="mini-btn" onclick="addSampleNotif()">+ Yeni bildiriş yarat</button>
+        <button type="button" class="btn-orange" style="padding:8px 16px;font-size:13px;" onclick="closeNotifModal()">Bağla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI DƏSTƏK EKRANI (MODAL) -->
+  <div class="modal-overlay" id="aiModal" onclick="if(event.target===this) closeAiModal()">
+    <div class="ai-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="tag-pill">AI Dəstək Aktivdir</span>
+          <span style="font-size:13.5px;font-weight:700;color:#fff;">TRANSFORMA Köməkçi</span>
+        </div>
+        <button type="button" style="background:none;border:none;color:#94a3b8;font-size:22px;cursor:pointer;" onclick="closeAiModal()">×</button>
+      </div>
+
+      <div class="ai-quick-row">
+        <button type="button" class="ai-quick-btn" onclick="askAiPreset('Haradan başlamalıyam?')">Haradan başlamalıyam?</button>
+        <button type="button" class="ai-quick-btn" onclick="askAiPreset('ERP və anbar uçotu')">ERP və anbar uçotu</button>
+        <button type="button" class="ai-quick-btn" onclick="askAiPreset('Planı necə çap edim?')">Planı necə çap edim?</button>
+      </div>
+
+      <div class="ai-chat-box" id="aiChatBox">
+        <div class="ai-msg bot">Salam! Rəqəmsal transformasiya, qiymətləndirmə və planın çapı ilə bağlı sualınızı yaza bilərsiniz.</div>
+      </div>
+
+      <form class="ai-input-row" onsubmit="sendAiMessage(event)">
+        <input type="text" id="aiInput" placeholder="Sualınızı yazın..." autocomplete="off">
+        <button type="submit" class="btn-orange" style="padding:10px 16px;font-size:13px;">Göndər</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    var state = {
+      company: "Azərişəhər İstehsalat",
+      voen: "1402391291",
+      sector: "İstehsalat və Sənaye",
+      staff: "50-250 nəfər",
+      goal: "Sənəd dövriyyəsinin elektronlaşdırılması",
+      assessed: false,
+      answers: [1, 0, 1, 0],
+      notifications: [
+        {
+          id: 1,
+          title: "Rəqəmsal yetkinlik qiymətləndirməsi gözlənilir",
+          desc: "Müəssisənizin cari səviyyəsini müəyyən etmək üçün 4 suallıq qiymətləndirməni tamamlayın.",
+          time: "Bu gün, 10:15",
+          unread: true,
+          targetView: "assessment",
+          btnLabel: "Qiymətləndirməyə keç"
+        },
+        {
+          id: 2,
+          title: "Fərdi transformasiya planı və çap funksiyası aktivdir",
+          desc: "Qiymətləndirmədən sonra fərdi plan yaranır və PDF / çap versiyasını ala bilərsiniz.",
+          time: "Bu gün, 09:40",
+          unread: true,
+          targetView: "plan",
+          btnLabel: "Plana bax"
+        },
+        {
+          id: 3,
+          title: "12 mərhələli icra yol xəritəsi hazırdır",
+          desc: "Tamamladığınız hər tapşırıq İcmal səhifəsindəki tapşırıq sayğacını yeniləyir.",
+          time: "Dünən, 17:20",
+          unread: true,
+          targetView: "roadmap",
+          btnLabel: "Yol xəritəsini aç"
+        }
+      ],
+      tasks: [
+        { text: "Mövcud iş proseslərinin siyahıya alınması", done: false },
+        { text: "Transformasiya koordinatorunun təyini", done: false },
+        { text: "ASAN İmza sertifikatlarının aktivləşdirilməsi", done: false },
+        { text: "Elektron sənəd dövriyyəsi (EDS) quraşdırılması", done: false },
+        { text: "Anbar və istehsalat uçotunun bazaya salınması", done: false },
+        { text: "Maliyyə hesabatlarının avtomatlaşdırılması", done: false },
+        { text: "Müştəri bazasının (CRM) yaradılması", done: false },
+        { text: "İki mərhələli giriş (2FA) tətbiqi", done: false },
+        { text: "Bulud ehtiyat nüsxənin qoşulması", done: false },
+        { text: "Pilot şöbədə sınaq keçirilməsi", done: false },
+        { text: "Heyət üçün rəqəmsal təlimlər", done: false },
+        { text: "İlk rüb üzrə KPI təhlili", done: false }
+      ]
+    };
+
+    try {
+      var saved = JSON.parse(localStorage.getItem("current_company"));
+      if (saved && saved.company) {
+        state.company = saved.company.replace(/\s*MMC$/i, "");
+        if (saved.voen) state.voen = saved.voen;
+      }
+    } catch (e) {}
+
+    var questions = [
+      { q: "1. Sənəd dövriyyəsi necə aparılır?", opts: [{ label: "Kağız üzərində", score: 10 }, { label: "E-poçt / PDF", score: 20 }, { label: "Tam elektron və e-imza", score: 30 }] },
+      { q: "2. Anbar və maliyyə uçotu necə idarə olunur?", opts: [{ label: "Excel cədvəllərində", score: 10 }, { label: "Lokal proqramda", score: 20 }, { label: "Vahid ERP sistemində", score: 30 }] },
+      { q: "3. Müştəri sifarişləri necə izlənilir?", opts: [{ label: "Telefon / dəftərçə", score: 5 }, { label: "Cədvəllərlə", score: 15 }, { label: "CRM sistemi ilə", score: 20 }] },
+      { q: "4. Məlumat təhlükəsizliyi necədir?", opts: [{ label: "Yerli kompüterdə", score: 5 }, { label: "Əl ilə nüsxələnir", score: 12 }, { label: "Bulud backup və 2FA", score: 20 }] }
+    ];
+
+    document.addEventListener("click", function() {
+      closePopovers();
+    });
+
+    function switchView(id) {
+      var secs = document.querySelectorAll(".view-section");
+      for (var i = 0; i < secs.length; i++) secs[i].classList.remove("active");
+      document.getElementById("view-" + id).classList.add("active");
+
+      var navs = document.querySelectorAll(".nav-item");
+      for (var j = 0; j < navs.length; j++) {
+        if (navs[j].getAttribute("data-view") === id) navs[j].classList.add("active");
+        else navs[j].classList.remove("active");
+      }
+      closePopovers();
+    }
+
+    function togglePopover(ev, id) {
+      if (ev) ev.stopPropagation();
+      var el = document.getElementById(id);
+      var open = el.classList.contains("open");
+      closePopovers();
+      if (!open) el.classList.add("open");
+    }
+
+    function closePopovers() {
+      var pops = document.querySelectorAll(".popover-menu");
+      for (var i = 0; i < pops.length; i++) pops[i].classList.remove("open");
+    }
+
+    function openNotifModal() {
+      closePopovers();
+      renderNotifications();
+      document.getElementById("notifModal").classList.add("open");
+    }
+
+    function closeNotifModal() {
+      document.getElementById("notifModal").classList.remove("open");
+    }
+
+    function renderNotifications() {
+      var html = "";
+      var unreadCount = 0;
+      for (var i = 0; i < state.notifications.length; i++) {
+        var n = state.notifications[i];
+        if (n.unread) unreadCount++;
+        html += '<div class="notif-card ' + (n.unread ? "unread" : "") + '">';
+        html += '<div class="notif-top"><span class="notif-title">' + (n.unread ? "🟠 " : "✅ ") + n.title + '</span><span class="notif-time">' + n.time + '</span></div>';
+        html += '<div class="notif-desc">' + n.desc + '</div>';
+        html += '<div class="notif-actions">';
+        html += '<button type="button" class="mini-btn" onclick="goFromNotif(\'' + n.targetView + '\', ' + i + ')">' + n.btnLabel + ' →</button>';
+        if (n.unread) {
+          html += '<button type="button" class="mini-btn" onclick="markSingleRead(' + i + ')">Oxunmuş say</button>';
+        }
+        html += '</div></div>';
+      }
+      document.getElementById("notifListContainer").innerHTML = html;
+      var badge = document.getElementById("notifCount");
+      badge.innerText = unreadCount;
+      badge.style.display = unreadCount > 0 ? "flex" : "none";
+    }
+
+    function markSingleRead(idx) {
+      state.notifications[idx].unread = false;
+      renderNotifications();
+    }
+
+    function markAllNotifsRead() {
+      for (var i = 0; i < state.notifications.length; i++) {
+        state.notifications[i].unread = false;
+      }
+      renderNotifications();
+    }
+
+    function goFromNotif(viewName, idx) {
+      state.notifications[idx].unread = false;
+      renderNotifications();
+      closeNotifModal();
+      switchView(viewName);
+    }
+
+    function addSampleNotif() {
+      state.notifications.unshift({
+        id: Date.now(),
+        title: state.company + " üçün yoxlama bildirişi",
+        desc: "Yeni sistem bildirişi uğurla yaradıldı və ekranda göstərilir.",
+        time: "İndi",
+        unread: true,
+        targetView: "kpi",
+        btnLabel: "KPI-a bax"
+      });
+      renderNotifications();
+    }
+
+    function printPlan() {
+      switchView("plan");
+      setTimeout(function() {
+        window.print();
+      }, 120);
+    }
+
+    function openAiModal() {
+      document.getElementById("aiModal").classList.add("open");
+      setTimeout(function() { document.getElementById("aiInput").focus(); }, 60);
+    }
+
+    function closeAiModal() {
+      document.getElementById("aiModal").classList.remove("open");
+    }
+
+    function appendAiMessage(text, sender) {
+      var box = document.getElementById("aiChatBox");
+      var div = document.createElement("div");
+      div.className = "ai-msg " + sender;
+      div.innerText = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function generateAiReply(q) {
+      var t = q.toLowerCase();
+      if (t.indexOf("çap") !== -1 || t.indexOf("print") !== -1 || t.indexOf("pdf") !== -1) {
+        return "'Fərdi transformasiya planı' bölməsindəki 'Transformasiya Planını Çap Et' düyməsini basın. Açılan pəncərədə həm çap edə, həm də PDF saxlaya bilərsiniz.";
+      }
+      if (t.indexOf("başla") !== -1 || t.indexOf("haradan") !== -1) {
+        return "Əvvəl 'Rəqəmsal yetkinlik qiymətləndirilməsi' bölməsində 4 sualı cavablayın. Sistem " + state.company + " üçün fərdi plan quracaq.";
+      }
+      if (t.indexOf("erp") !== -1 || t.indexOf("anbar") !== -1 || t.indexOf("uçot") !== -1) {
+        return "Ayrı-ayrı cədvəllər əvəzinə vahid ERP/anbar bazasına keçid anbar qalıqlarını və xərcləri real vaxtda izləməyə imkan verir.";
+      }
+      return state.company + " üçün mərhələlər: 1) Qiymətləndirməni tamamlayın, 2) Fərdi planı və çap versiyasını alın, 3) Yol xəritəsindəki 12 tapşırığı icra edin.";
+    }
+
+    function sendAiMessage(e) {
+      e.preventDefault();
+      var inp = document.getElementById("aiInput");
+      var val = inp.value.trim();
+      if (!val) return;
+      appendAiMessage(val, "user");
+      inp.value = "";
+      setTimeout(function() {
+        appendAiMessage(generateAiReply(val), "bot");
+      }, 220);
+    }
+
+    function askAiPreset(text) {
+      appendAiMessage(text, "user");
+      setTimeout(function() {
+        appendAiMessage(generateAiReply(text), "bot");
+      }, 200);
+    }
+
+    function saveProfile() {
+      state.company = document.getElementById("profName").value || state.company;
+      state.voen = document.getElementById("profVoen").value || state.voen;
+      state.sector = document.getElementById("profSector").value;
+      state.staff = document.getElementById("profStaff").value;
+      state.goal = document.getElementById("profGoal").value;
+      document.getElementById("stepNode1").classList.add("done");
+      document.getElementById("stepNode2").classList.add("active");
+      syncUI();
+      switchView("assessment");
+    }
+
+    function renderQuiz() {
+      var html = "";
+      for (var i = 0; i < questions.length; i++) {
+        html += '<div class="quiz-card"><h4>' + questions[i].q + '</h4><div class="quiz-options">';
+        for (var j = 0; j < questions[i].opts.length; j++) {
+          var sel = state.answers[i] === j ? "selected" : "";
+          html += '<button type="button" class="q-opt ' + sel + '" onclick="selectAnswer(' + i + ',' + j + ')">' + questions[i].opts[j].label + '</button>';
+        }
+        html += '</div></div>';
+      }
+      document.getElementById("quizContainer").innerHTML = html;
+    }
+
+    function selectAnswer(qIdx, oIdx) {
+      state.answers[qIdx] = oIdx;
+      renderQuiz();
+    }
+
+    function finishAssessment() {
+      state.assessed = true;
+      document.getElementById("stepNode1").classList.add("done");
+      document.getElementById("stepNode2").classList.add("done");
+      document.getElementById("stepNode3").classList.add("active");
+      syncUI();
+      switchView("plan");
+    }
+
+    function toggleTask(idx) {
+      state.tasks[idx].done = !state.tasks[idx].done;
+      renderTasks();
+      syncUI();
+    }
+
+    function renderTasks() {
+      var html = "";
+      for (var i = 0; i < state.tasks.length; i++) {
+        var t = state.tasks[i];
+        html += '<div class="task-item ' + (t.done ? "checked" : "") + '" onclick="toggleTask(' + i + ')">';
+        html += '<div><input type="checkbox" ' + (t.done ? "checked" : "") + ' onclick="event.stopPropagation(); toggleTask(' + i + ')"> <span>' + (i + 1) + '. ' + t.text + '</span></div>';
+        html += '<span class="tag-pill">' + (t.done ? "Tamamlandı" : "Gözləyir") + '</span></div>';
+      }
+      document.getElementById("tasksContainer").innerHTML = html;
+    }
+
+    function syncUI() {
+      document.getElementById("greetingText").innerText = "Salam, " + state.company + "!";
+      document.getElementById("topCompanyName").innerText = state.company;
+      document.getElementById("popCompanyFull").innerText = state.company + " MMC";
+      document.getElementById("popCompanyVoen").innerText = "VÖEN: " + state.voen;
+
+      var totalScore = 0;
+      for (var i = 0; i < questions.length; i++) totalScore += questions[i].opts[state.answers[i]].score;
+
+      var doneCount = 0;
+      for (var j = 0; j < state.tasks.length; j++) if (state.tasks[j].done) doneCount++;
+
+      var execPct = Math.round((doneCount / state.tasks.length) * 100);
+      document.getElementById("cardTasks").innerText = doneCount + " / " + state.tasks.length;
+
+      if (state.assessed) {
+        var level = totalScore < 45 ? "Baza səviyyə" : (totalScore < 75 ? "Orta səviyyə" : "Yüksək yetkinlik");
+        var stage = totalScore < 45 ? "Keçid mərhələsi" : (totalScore < 75 ? "İnkişaf" : "Optimallaşdırma");
+        document.getElementById("cardMaturity").innerText = totalScore + "/100 (" + level + ")";
+        document.getElementById("cardStage").innerText = stage;
+        document.getElementById("cardKpi").innerText = Math.min(100, Math.round(totalScore * 0.6 + execPct * 0.4)) + "%";
+        document.getElementById("recMessage").innerText = "Qiymətləndirmə tamamlandı (" + totalScore + "/100 bal). Fərdi plan hazırdır.";
+        document.getElementById("recActionBtn").innerHTML = "<span>Fərdi plana bax</span><span>→</span>";
+        document.getElementById("recActionBtn").onclick = function() { switchView("plan"); };
+      }
+
+      if (document.getElementById("kpiExec")) document.getElementById("kpiExec").innerText = execPct + "%";
+      if (document.getElementById("kpiScore")) document.getElementById("kpiScore").innerText = totalScore + " / 100";
+
+      document.getElementById("planDocHeading").innerText = state.company + " — Fərdi Transformasiya Planı";
+      document.getElementById("planSummaryBox").innerHTML = "<b>Müəssisə:</b> " + state.company + " (VÖEN: " + state.voen + ") | <b>Sahə:</b> " + state.sector + " | <b>Bal:</b> " + totalScore + "/100";
+      document.getElementById("planRows").innerHTML =
+        "<tr><td><b>Sənəd dövriyyəsi</b></td><td>" + questions[0].opts[state.answers[0]].label + "</td><td>EDS + ASAN İmza</td><td>Təsdiq vaxtının 60% azalması</td></tr>" +
+        "<tr><td><b>Anbar və maliyyə</b></td><td>" + questions[1].opts[state.answers[1]].label + "</td><td>Bulud ERP</td><td>Uçot dəqiqliyinin artması</td></tr>" +
+        "<tr><td><b>Müştərilər</b></td><td>" + questions[2].opts[state.answers[2]].label + "</td><td>CRM sistemi</td><td>Sifarişlərin sürətli izlənməsi</td></tr>" +
+        "<tr><td><b>Təhlükəsizlik</b></td><td>" + questions[3].opts[state.answers[3]].label + "</td><td>2FA + Backup</td><td>Məlumatların qorunması</td></tr>";
+    }
+
+    function logout() {
+      try { localStorage.removeItem("current_company"); } catch (e) {}
+      window.location.href = "index.html";
+    }
+
+    renderQuiz();
+    renderTasks();
+    renderNotifications();
+    syncUI();
+  </script>
+</body>
+</html>

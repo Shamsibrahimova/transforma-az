@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRANSFORMA.AZ — Platformaya Giriş</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="split-container">
+    <!-- SOL TƏRƏF -->
+    <div class="left-panel">
+      <div class="network-bg"></div>
+
+      <div class="brand-header">
+        <div class="logo-box">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0b251e" stroke-width="2.5">
+            <polygon points="12 2 22 12 12 22 2 12 12 2"></polygon>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </div>
+        <div>
+          <h2 class="brand-title">TRANSFORMA.AZ</h2>
+          <span class="brand-badge">Milli Transformasiya Platforması</span>
+        </div>
+      </div>
+
+      <div class="hero-content">
+        <div class="gold-line"></div>
+        <h1>Müəssisənizin rəqəmsal gələcəyini bu gün qurun.</h1>
+        <p>Şirkətinizin fəaliyyət sahəsinə və resurslarına uyğun fərdi rəqəmsal transformasiya planı, addım-addım yol xəritəsi və KPI idarəetmə mərkəzi.</p>
+
+        <div class="stats-card">
+          <div class="stats-top">
+            <span class="stats-number">1,240+</span>
+            <span class="stars">★★★★★</span>
+          </div>
+          <p class="stats-desc">Azərbaycan müəssisəsi rəqəmsallaşır</p>
+          <div class="standard-tag">✓ İqtisadiyyat Nazirliyi &amp; RİNN standartlarına uyğun</div>
+        </div>
+      </div>
+
+      <div class="left-footer">
+        Dövlət və Özəl Sektor üçün Praktiki Transformasiya Portalı
+      </div>
+    </div>
+
+    <!-- SAĞ TƏRƏF -->
+    <div class="right-panel">
+      <div class="top-nav">
+        <span class="lang-pill">AZ</span>
+        <button type="button" class="nav-btn" onclick="openSupport()">Dəstək</button>
+        <button type="button" class="nav-btn register-btn" onclick="showRegister()">Qeydiyyatdan keç</button>
+      </div>
+
+      <!-- GİRİŞ KARTI -->
+      <div class="auth-card" id="loginCard">
+        <div class="card-badge">🏢 ŞİRKƏT GİRİŞİ / CORPORATE LOGIN</div>
+        <h2>Platformaya Giriş</h2>
+        <p class="card-sub">Şirkətinizin fərdi transformasiya kabinetinə daxil olun</p>
+
+        <div class="tabs">
+          <button type="button" class="tab active" id="tabCodeBtn" onclick="setMode('code')">Şirkət Kodu ilə Giriş</button>
+          <button type="button" class="tab" id="tabEmailBtn" onclick="setMode('email')">E-poçt ilə Giriş</button>
+        </div>
+
+        <div id="voenBox" class="input-group">
+          <label>Şirkət VÖEN-i / Unikal Kod</label>
+          <input type="text" id="loginVoen" value="1402391291" placeholder="Məs: 1402391291">
+        </div>
+
+        <div class="input-group">
+          <label>Şirkət Üzvünün İstifadəçi Adı / E-poçt</label>
+          <input type="text" id="loginUser" value="admin@azeristehsalat.az" placeholder="Məs: admin@sirket.az">
+        </div>
+
+        <div class="input-group">
+          <label>Şifrə</label>
+          <input type="password" id="loginPass" value="12345" placeholder="Şifrə">
+        </div>
+
+        <div class="form-options">
+          <label class="remember-label"><input type="checkbox" checked> Məni yadda saxla</label>
+          <button type="button" class="link-btn" onclick="openSupport()">Şifrəni unutmusunuz?</button>
+        </div>
+
+        <button type="button" class="btn-primary" onclick="doLogin()">Kabinetə Daxil Ol →</button>
+
+        <button type="button" class="btn-asan" onclick="openAsan()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <polyline points="9 12 11 14 15 10"/>
+          </svg>
+          ASAN Login ilə daxil ol
+        </button>
+
+        <p class="bottom-switch">
+          Şirkətiniz hələ qeydiyyatdan keçməyib?
+          <button type="button" class="link-btn bold" onclick="showRegister()">Yeni Şirkət Hesabı Yarat</button>
+        </p>
+      </div>
+
+      <!-- QEYDİYYAT KARTI -->
+      <div class="auth-card hidden" id="registerCard">
+        <div class="card-badge">✨ YENİ MÜƏSSİSƏ QEYDİYYATI</div>
+        <h2>Şirkət Hesabı Yarat</h2>
+        <p class="card-sub">Məlumatları yazın və birbaşa kabinetə daxil olun</p>
+
+        <div class="input-group">
+          <label>Müəssisənin Adı</label>
+          <input type="text" id="regCompany" placeholder="Məs: AzərLogistika MMC">
+        </div>
+
+        <div class="input-group">
+          <label>Şirkət VÖEN-i</label>
+          <input type="text" id="regVoen" placeholder="Məs: 1504829101">
+        </div>
+
+        <div class="input-group">
+          <label>İstifadəçi Adı / E-poçt</label>
+          <input type="text" id="regUser" placeholder="Məs: elvin@sirket.az">
+        </div>
+
+        <div class="input-group">
+          <label>Şifrə</label>
+          <input type="password" id="regPass" placeholder="Şifrə daxil edin">
+        </div>
+
+        <button type="button" class="btn-primary" onclick="doRegister()">Qeydiyyatı Tamamla və Daxil Ol →</button>
+
+        <p class="bottom-switch">
+          Artıq hesabınız var?
+          <button type="button" class="link-btn bold" onclick="showLogin()">Giriş səhifəsinə qayıt</button>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- DƏSTƏK PƏNCƏRƏSİ -->
+  <div class="modal-backdrop hidden" id="supportModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-badge">💬 Dəstək Mərkəzi</span>
+        <button type="button" class="modal-close" onclick="closeSupport()">×</button>
+      </div>
+      <h3>Texniki və Metodoloji Dəstək</h3>
+      <p class="modal-sub">
+        Platforma üzrə əlaqə və test məlumatları:
+      </p>
+      <div class="info-box">
+        <p><b>Qaynar xətt:</b> +994 12 555 00 00</p>
+        <p><b>E-poçt:</b> destek@transforma.az</p>
+        <p><b>Test VÖEN:</b> 1402391291 | <b>Şifrə:</b> 12345</p>
+      </div>
+      <button type="button" class="btn-primary" onclick="closeSupport()">Bağla</button>
+    </div>
+  </div>
+
+  <!-- ASAN LOGIN PƏNCƏRƏSİ -->
+  <div class="modal-backdrop hidden" id="asanModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-badge">🛡️ ASAN Login</span>
+        <button type="button" class="modal-close" onclick="closeAsan()">×</button>
+      </div>
+      <h3>ASAN Login ilə Giriş</h3>
+      <p class="modal-sub">Təsdiq kodunu yoxlayın və kabinetə daxil olun.</p>
+
+      <div class="asan-code-box">
+        <span class="asan-code-label">Təsdiq Kodu</span>
+        <span class="asan-code-num" id="asanCodeDisplay">4921</span>
+      </div>
+
+      <div class="input-group">
+        <label>Şirkət VÖEN-i / FİN</label>
+        <input type="text" id="asanVoenInput" value="9900112233">
+      </div>
+
+      <button type="button" class="btn-primary" onclick="confirmAsan()">Təsdiqlə və Daxil Ol →</button>
+    </div>
+  </div>
+
+  <script>
+    function goDashboard(companyObj) {
+      try {
+        localStorage.setItem("current_company", JSON.stringify(companyObj));
+      } catch (e) {}
+      window.location.href = "dashboard.html";
+    }
+
+    function setMode(mode) {
+      const voenBox = document.getElementById("voenBox");
+      const tabCodeBtn = document.getElementById("tabCodeBtn");
+      const tabEmailBtn = document.getElementById("tabEmailBtn");
+      if (mode === "email") {
+        voenBox.classList.add("hidden");
+        tabEmailBtn.classList.add("active");
+        tabCodeBtn.classList.remove("active");
+      } else {
+        voenBox.classList.remove("hidden");
+        tabCodeBtn.classList.add("active");
+        tabEmailBtn.classList.remove("active");
+      }
+    }
+
+    function showRegister() {
+      document.getElementById("loginCard").classList.add("hidden");
+      document.getElementById("registerCard").classList.remove("hidden");
+    }
+
+    function showLogin() {
+      document.getElementById("registerCard").classList.add("hidden");
+      document.getElementById("loginCard").classList.remove("hidden");
+    }
+
+    function doLogin() {
+      const voen = document.getElementById("loginVoen").value.trim() || "1402391291";
+      const user = document.getElementById("loginUser").value.trim() || "admin@sirket.az";
+      goDashboard({
+        company: "Müəssisə #" + voen,
+        voen: voen,
+        user: user
+      });
+    }
+
+    function doRegister() {
+      const comp = document.getElementById("regCompany").value.trim() || "Yeni Müəssisə MMC";
+      const voen = document.getElementById("regVoen").value.trim() || "1504829101";
+      const user = document.getElementById("regUser").value.trim() || "admin@sirket.az";
+      goDashboard({
+        company: comp,
+        voen: voen,
+        user: user
+      });
+    }
+
+    function openSupport() {
+      document.getElementById("supportModal").classList.remove("hidden");
+    }
+
+    function closeSupport() {
+      document.getElementById("supportModal").classList.add("hidden");
+    }
+
+    function openAsan() {
+      document.getElementById("asanCodeDisplay").innerText = String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById("asanModal").classList.remove("hidden");
+    }
+
+    function closeAsan() {
+      document.getElementById("asanModal").classList.add("hidden");
+    }
+
+    function confirmAsan() {
+      const voen = document.getElementById("asanVoenInput").value.trim() || "9900112233";
+      goDashboard({
+        company: "ASAN Rəqəmsal Müəssisə MMC",
+        voen: voen,
+        user: "asan.istifadeci"
+      });
+    }
+  </script>
+</body>
+</html>
